@@ -1,0 +1,750 @@
+# Sigmoid Function
+
+import matplotlib.pyplot as plt
+import numpy as np
+def sigmoid(x):
+    s = 1 / (1 + np.exp(-x))
+    ds = s * (1 - s)
+    return s, ds
+x = np.arange(-8, 8, 0.01)
+fig, ax = plt.subplots(figsize=(9, 5))
+ax.spines['left'].set_position('center')
+ax.spines['right'].set_color('none')
+ax.spines['top'].set_color('none')
+ax.xaxis.set_ticks_position('bottom')
+ax.yaxis.set_ticks_position('left')
+ax.plot(x, sigmoid(x)[0], color="#307EC7", linewidth=3, label="sigmoid")
+ax.plot(x, sigmoid(x)[1], color="#9621E2", linewidth=3, label="derivative")
+ax.legend(loc="upper right", frameon=False)
+fig.show()
+
+#Tanh Function
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+def tanh(x):
+    t = (np.exp(x) - np.exp(-x))/(np.exp(x) + np.exp(-x))
+    dt = 1 - t**2
+    return t, dt
+
+z = np.arange(-6, 6, 0.01)
+tanh(z)[0].size,tanh(z)[1].size
+
+fig, ax = plt.subplots(figsize=(9, 5))
+ax.spines['left'].set_position('center')
+ax.spines['right'].set_color('none')
+ax.spines['top'].set_color('none')
+ax.xaxis.set_ticks_position('bottom')
+ax.yaxis.set_ticks_position('left')
+ax.plot(x, tanh(x)[0], color="#307EC7", linewidth=3, label="tan")
+ax.plot(x, tanh(x)[1], color="#9621E2", linewidth=3, label="derivative")
+ax.legend(loc="upper right", frameon=False)
+fig.show()
+
+# ReLU Activation
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+def relu(x):
+    r = np.maximum(0,x)
+    dr = np.where(x <= 0, 0, 1)
+    return r, dr
+    
+z = np.arange(-6, 6, 0.01)     # Range for the x-axis
+relu_values, relu_derivatives = relu(x)    # Compute the ReLU and its derivative
+
+fig, ax = plt.subplots(figsize=(9, 5))
+ax.spines['left'].set_position('center')
+ax.spines['bottom'].set_position(('data',0))     #  Set the x-axis at y=0
+ax.spines['right'].set_color('none')
+ax.spines['top'].set_color('none')
+ax.xaxis.set_ticks_position('bottom')
+ax.yaxis.set_ticks_position('left')
+
+#Plotting the ReLU and its derivative
+ax.plot(x, relu_values, color="#307EC7", linewidth=3, label="ReLU")
+ax.plot(x, relu_derivatives, color="#9621E2", linewidth=3, label="derivative")
+ax.legend(loc="upper right", frameon=False)
+fig.show()
+
+# Leaky ReLU Activation
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+def leaky_relu(x, alpha=0.05):
+    r = np.maximum(alpha * x, x)
+    dr = np.where(x < 0, alpha, 1)
+    return r, dr
+    
+x = np.arange(-6, 6, 0.01)     # Range for the x-axis
+leaky_relu_values, leaky_relu_derivatives = leaky_relu(x)    # Compute the ReLU and its derivative
+
+fig, ax = plt.subplots(figsize=(9, 5))
+ax.spines['left'].set_position('center')
+ax.spines['bottom'].set_position(('data',0))     #  Set the x-axis at y=0
+ax.spines['right'].set_color('none')
+ax.spines['top'].set_color('none')
+ax.xaxis.set_ticks_position('bottom')
+ax.yaxis.set_ticks_position('left')
+
+#Plotting the ReLU and its derivative
+ax.plot(x, leaky_relu_values, color="#307EC7", linewidth=3, label="ReLU")
+ax.plot(x, leaky_relu_derivatives, color="#9621E2", linewidth=3, label="derivative")
+ax.legend(loc="upper left", frameon=False)
+plt.show()
+
+# Parametric ReLU Activation
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+def prelu(x, alpha=0.25):
+    r = np.maximum(alpha * x, x)
+    dr = np.where(x < 0, alpha, 1)
+    return r, dr
+    
+x = np.arange(-6, 6, 0.01)     # Range for the x-axis
+prelu_values, prelu_derivatives = prelu(x)    # Compute the ReLU and its derivative
+
+fig, ax = plt.subplots(figsize=(9, 5))
+ax.spines['left'].set_position('center')
+ax.spines['bottom'].set_position(('data',0))     #  Set the x-axis at y=0
+ax.spines['right'].set_color('none')
+ax.spines['top'].set_color('none')
+ax.xaxis.set_ticks_position('bottom')
+ax.yaxis.set_ticks_position('left')
+
+#Plotting the ReLU and its derivative
+ax.plot(x, prelu_values, color="#307EC7", linewidth=3, label="PReLU")
+ax.plot(x, prelu_derivatives, color="#9621E2", linewidth=3, label="derivative")
+ax.legend(loc="upper left", frameon=False)
+plt.show()
+
+# Preparing the dataset
+
+from tensorflow.keras.datasets import imdb
+(train_data, train_labels), (test_data, test_labels) = imdb.load_data(num_words=10000)
+
+# Exploring the dataset
+
+print("Sample review(tokenized):", train_data[0])
+print("sample label:", train_labels[0])
+
+
+# Decoding the review
+
+word_index = imdb.get_word_index()
+reverse_word_index = {value: key for (key, value) in word_index.items()}
+decoded_review = " ".join([reverse_word_index.get(i - 3,"?") for i in train_data[0]])
+print("Decoded review:", decoded_review)
+
+# Preprocessing Data for Neural Networks
+
+# Vectorizing The Data
+
+import numpy as np
+
+def vectorize_sequences(sequences, dimensions=10000):
+    results = np.zeros((len(sequences), dimensions))
+    for i, sequence in enumerate(sequences):
+        results[i, sequence] = 1.0  #Set the corresponding indices to 1
+    return results
+
+x_train = vectorize_sequences(train_data)
+x_test = vectorize_sequences(test_data)
+
+# Preparing The Labels
+
+y_train = np.asarray(train_labels).astype('float32')
+y_test = np.asarray(test_labels).astype("float32")
+
+# Building a simpple neural network
+
+# Defining the model
+
+from tensorflow.keras import models,layers
+
+model = models.Sequential()
+model.add(layers.Dense(16, activation="relu", input_shape=(10000,)))
+model.add(layers.Dense(16, activation="relu"))
+model.add(layers.Dense(1, activation="sigmoid"))
+
+model.compile(optimizer='rmsprop', loss='binary_crossentropy', metrics=['accuracy'])
+
+## Model Training
+
+x_val = x_train[:10000]
+partial_x_train= x_train[10000:]
+
+y_val = y_train[:10000]
+partial_y_train= y_train[10000:]
+
+history = model.fit(partial_x_train,
+                   partial_y_train,
+                   epochs=4,
+                   batch_size=512,
+                   validation_data=(x_val,y_val))
+
+results = model.evaluate(x_test, y_test)
+print("accuracy", results[1])
+
+import matplotlib.pyplot as plt
+
+history_dict= history.history
+loss_values= history_dict['loss']
+val_loss_values= history_dict['val_loss']
+
+epochs= range(1, len(loss_values)+1)
+
+plt.plot(epochs, loss_values, "bo", label = "Training loss")
+plt.plot(epochs, val_loss_values, "b", label="Validation loss")
+plt.title("Training and Validation loss")
+plt.xlabel("Epochs")
+plt.ylabel("Accuracy")
+plt.legend()
+plt.show()
+
+import tensorflow as tf
+
+# ---------------------------- PART 1: TENSORS ----------------------------
+print("=== Part 1: Working with Tensors ===")
+
+# 1.1 Creating tensors: Scalar, Vector, Matrix, and Higher Dimensions
+# Scalar: Single value
+scalar = tf.constant(5)
+print(f"Scalar Tensor: {scalar}, Shape: {scalar.shape}")
+
+# Vector: One-dimensional tensor
+vector = tf.constant([1, 2, 3])
+print(f"Vector Tensor: {vector}, Shape: {vector.shape}")
+# Matrix: Two-dimensional tensor
+matrix = tf.constant([[1, 2], [3, 4]])
+print(f"Matrix Tensor: \n{matrix}, Shape: {matrix.shape}")
+
+# Higher-dimensional tensor (3D tensor)
+tensor_3d = tf.constant([
+    [[1, 2], [3, 4]],
+    [[5, 6], [7, 8]]
+])
+print(f"3D Tensor: \n{tensor_3d}, Shape: {tensor_3d.shape}")
+# Rajesh Maurya
+# 08:44
+# ---------------
+# 1.2 Tensor Operations: Addition, Multiplication, and Reshaping
+# Tensor Addition
+a = tf.constant([1, 2, 3])
+b = tf.constant([4, 5, 6])
+add_result = tf.add(a, b)  # Element-wise addition
+print(f"Addition Result: {add_result}")
+# Tensor Multiplication
+mul_result = tf.multiply(a, b)  # Element-wise multiplication
+print(f"Multiplication Result: {mul_result}")
+
+# Reshaping tensors
+reshaped_matrix = tf.reshape(matrix, [4, 1])  # Reshape 2x2 matrix to 4x1
+print(f"Reshaped Tensor: \n{reshaped_matrix}, Shape: {reshaped_matrix.shape}")
+# 1.3 Demonstrating Broadcasting
+# Broadcasting example: Adding tensors with different shapes
+x = tf.constant([[1, 2, 3]])
+y = tf.constant([[1], [2], [3]])
+broadcast_result = tf.add(x, y)
+print(f"Broadcasting Result: \n{broadcast_result}")
+# Rajesh Maurya
+# 08:50
+# ------------------------- PART 2: VARIABLES ----------------------------
+print("\n=== Part 2: Working with Variables ===")
+
+# 2.1 Initialize Variables and Constants
+# Variable: Mutable tensor
+var = tf.Variable([2.0, 4.0, 6.0], dtype=tf.float32)
+var.numpy()
+print(f"Initialized Variable: {var.numpy()}")
+
+# Constant: Immutable tensor
+const = tf.constant([1.0, 2.0, 3.0])
+print(f"Initialized Constant: {const.numpy()}")
+# 2.2 Perform Operations on Variables
+# Element-wise multiplication of a variable and a constant
+op_result = tf.multiply(var, const)
+print(f"Operation Result (var * const): {op_result.numpy()}")
+
+
+~~~~~ One PIC MISSING
+
+import tensorflow as tf
+
+from tensorflow.keras import layers, models import matplotlib.pyplot as plt
+
+PART 3: DATASET LOADING AND PREPROCESSING
+
+print("=== Part 3: Dataset Loading and Preprocessing ===")
+
+# 3.1 Load Datasets (e.g., MNIST, CIFAR-10)
+
+# Load the MNIST dataset 
+(mnist train, mnist_train_labe)s), (mnist_test, mnist_test_labels) = tf.keras.datasets.mnist.load_data()
+
+# Normalize the MNIST dataset
+
+mnist_train = mnist train / 255.0
+
+mnist_test = mnist test / 255.0
+
+# Expand dimensions to add a channel (MNIST images are grayscale)
+
+mnist_train = mnist_train[..., tf.newaxis]
+
+mnist test = mnist test[..., tf.newaxis]
+
+print(f"MNIST Train Shape: (mnist train.shape), MNIST Test Shape: (mnist_test.shape)")
+
+batch_size = 32
+
+train_dataset = tf.data.Dataset.from_tensor_slices((mnist_train, mnist_train_labels)) 
+
+train dataset = train dataset.shuffle(buffer size=10000).batch(batch size)
+
+test dataset = tf.data.Dataset.from_tensor slices((mnist_test, mnist_test_labels)) 
+
+test_dataset = test_dataset.batch(batch_size)
+
+# 3.3 Perform Data Augmentation using TensorFlow Operations 
+
+def augment(image, label):
+
+	image = tf.image.random flip_left_right(image) 
+	image = tf.image.random_brightness(image, max_delta=0.1)
+
+	return image, Jabel
+
+augmented_train_dataset = train_dataset.map(augment)
+
+
+PART 4: BUILD AND TRAIN A SIMPLE MODEL
+
+print("\n=== Part 4: Build and Train a Simple Model ===")
+
+# 4.1 Create a Neural Network to Classify MNIST using the Sequential API
+
+model = models. Sequential([
+
+	layers.Input(shape=(28, 28, 1)),
+
+	layers.Conv2D(32, kernel_size=(3, 3), activation='relu'),
+
+	layers.MaxPooling2D(pool_size=(2, 2)),
+
+	layers.Conv2D(64, kernel_size=(3, 3), activation='relu'),
+
+	layers.MaxPooling2D(pool_size=(2, 2)),
+
+	layers.Flatten(),
+
+	layers.Dense(128, activation='relu'),
+
+	layers.Dense(10, activation='softmax') # 10 classes for MNISTdigits
+])
+
+# Compile the model
+
+model.compile(optimizer='adam'
+
+	loss='sparse_categorical_crossentropy'
+
+	metrics=['accuracy'])
+
+# 4.2 Train the Model
+
+history = model.fit(train_dataset, epochs=50, validation_data=test_dataset)
+
+# 4.3 Evaluate and Visualize Model Performance
+
+plt.figure(figsize=(12, 4))
+
+plt.subplot(1, 2, 1)
+
+plt.plot(history.history['accuracy"], label='Train Accuracy')
+
+plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
+
+plt.title('Model Accuracy')
+
+plt.xlabel('Epoch')
+
+plt.ylabel('Accuracy')
+
+plt.legend()
+
+
+plt.subplot(1, 2, 2)
+plt.plot(history.histcry['ioss'], label='Train Loss') plt.plot(history.history['val loss'], label='Validation Loss') plt.title('Model Loss') 
+plt.xlabel('Epoch') 
+plt.ylabel('Loss') p
+lt.legend()
+plt.show()
+
+
+
+# Implementing AND Gate model for NN
+
+
+
+import numpy as np
+
+# Define sigmoid function for activation 
+
+def sigmoid(x):
+	return 1 / (1+ np.exp(-x))
+
+# Define derivative of sigmoid function
+
+def sigmoid_derivative(x):
+	return x * (1 x)
+
+# Define input and output data for AND gate 
+
+X = np.array([[0,0,1], [0,1,1], [1,0,1], [1,1,1]])
+
+y = np.array([[0], [0], [0], [1]])
+
+# Define random initial weights
+
+np.random. seed(1)
+
+W = np.random.randn(3,1)
+
+# Define Learning rate and number of iterations
+
+lr = 0.1
+
+epochs = 5000
+
+# Train the neural network using backpropagation
+
+for i in range(epochs):
+
+	# Forward propagation
+	z = np.dot (X, W)
+	y_pred = sigmoid(z)
+
+	# Calculate error and delta for output Layer 
+	error = y - y_pred
+
+	delta = error * sigmoid_derivative(y_pred)
+
+	# Update weights
+
+	W += np.dot(X.T, delta) * lr
+
+	# Print progress
+
+	if i % 1000 == 0:
+
+		print("Epoch:", i, "Error:", np.mean(np.abs(error)))
+
+# Test the trained neural network on new data
+
+test_data = np.array([[0,0,1], [0,1,1], [1,0,1], [1,1,1]])
+test_output = sigmoid(np.dot(test_data, W))
+print("Input:")
+print(test_data[:,:2])
+print("Output:")
+print(np.round(test_output))
+
+
+# Gradient-Based Optimization – Manual Gradient Descent and TensorFlow Optimizers
+
+import tensorflow as tf
+import matplotlib.pyplot as plt
+from sklearn.model_selection import KFold
+
+# -------------------------- PART 1: Function Definition -------
+# Loss function: f(x) = (x - 3)^2
+def loss_function(x):
+    return (x - 3) ** 2
+
+
+PART 2: Gradient Computation
+
+# Initialize a variable (trainable parameter) with an rbitrary value 
+x = tf.Variable(initial_value=5.0, trainable=True, dtype=tf.float32)
+
+# Learning rate for gradient-based optimization 
+learning_rate = 0.01
+
+# Lists to store values for visualization 
+steps = [] 
+loss_values = []
+
+# Gradient descent optimization for 20 steps 
+
+for step in range(20):
+	with tf.GradientTape() as tape:
+	# Compute the Loss 
+		loss = loss_function(x)
+
+	# Compute the gradient of the loss with respect to the variable x 
+	gradients = tape.gradient(loss, [x])
+
+	# Update the variable using the gradient
+
+	x.assign_sub(learning_rate gradients [0]) 
+
+# Store the step and loss value for visualization
+
+steps.append(step)
+loss_values.append(loss.numpy())
+
+# Print the details of each step
+
+print(f"Step (step + 1): x = (x.numpy():.4f), Loss = (loss.numpy():.4f")
+
+
+PART 3: Visualization
+
+# Plot the Loss values over the optimization steps
+
+plt.plot(steps, loss values, marker='o')
+plt.title('Gradient-Based Optimization: Loss Reduction')
+plt.xlabel('Steps')
+plt.ylabel('Loss')
+plt.grid(True)
+plt.show()
+
+--- PART 4: Using TensorFlow Optimizers
+
+# Reset the variable x for optimigation using TensorFlow's Adam optimizer 
+
+x = tf.Variable(initial_value=5.0 trainable=True, dtype=tf.float32)
+
+# Define an Adam optimize
+
+optimizer = tf.keras.ortimizers.Adam(learning_rate=0.1)
+
+# Lists to store values for visualization
+
+adam steps = []
+adam_loss values = []
+
+# Optimization using Adam for 20 steps
+
+for step in range(20): 
+	with tf.GradientTape() as tape: 
+		# Compute the Loss
+
+	loss = loss_function(x)
+
+	# Compute the gradients
+
+	gradients = tape.gradient(loss, [x])
+
+	# Apply the gradients using the optimizer 	optimizer.apply_gradients(zip(gradents, [x))
+
+	# Store the step and loss value for visualization
+
+	adam_steps.append(step)
+
+	adam_loss_values.append(loss.numpy())
+
+	#Print the details of each step
+
+	print(f"Step {step + 1} (Adam): x = (x.numpy():.4f), Loss = (loss.numpy():.4f ")
+
+# Plot the Loss values for Adam optimization
+
+plt.plot(adam_steps, adam_loss_values, marker='o', color='orange')
+plt.title('Adam Optimization: Loss Reduction')
+plt.xlabel('Steps')
+plt.ylabel('Loss')
+plt.grid(True)
+plt.show()
+
+
+Practical No.5 : Different Validation Techniques – Holdout, K-Fold, and LOOCV
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split, KFold, LeaveOneOut
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+import matplotlib.pyplot as plt
+
+np.random.seed(42)
+X= np.random.rand(100,1) * 10 #100 data points w a single feature
+y=3 * X.squeeze() + np.random.randn(100)*5 #Linear relationship w additional noise
+
+def plot_results(prediction,actual,title):
+    plt.figure(figsize=(8,6))
+    plt.scatter(actual,prediction,alpha =0.7)
+    plt.plot([actual.min(),actual.max()],[actual.min(),actual.max()],'r--',lw=2) #diagonal ref line between min and max values of actual dataset
+    plt.title(title)
+    plt.xlabel("Actual")
+    plt.ylabel("Predicted")
+    plt.grid(True)
+    plt.show()
+    
+    
+#Holdout Validation
+X_train, X_temp, y_train,y_temp= train_test_split(X,y,test_size=0.3,random_state=42)
+X_val,X_test,y_val,y_test= train_test_split(X_temp,y_temp,test_size=0.5,random_state=42)#taking 50% of the 30% test data end up w 70 training 15 validation 15 test
+model=LinearRegression()
+model.fit(X_train,y_train)
+val_predictions=model.predict(X_val)
+test_predictions=model.predict(X_test)
+val_mse=mean_squared_error(y_val,val_predictions)
+print(val_mse)
+test_mse=mean_squared_error(y_test,test_predictions)
+print(test_mse)
+plot_results(test_predictions,y_test,"Holdout Validation - Test Set")
+
+
+#K Fold
+kf=KFold(n_splits=5)
+kf_mse=[]
+kf_r2=[]
+for train_index,val_index in kf.split(X):
+    X_train,X_val=X[train_index],X[val_index]
+    y_train,y_val=y[train_index],y[val_index]
+    model=LinearRegression()
+    model.fit(X_train,y_train)
+    val_predictions= model.predict(X_val)
+    kf_mse.append(mean_squared_error(y_val,val_predictions))
+    kf_r2.append(r2_score(y_val,val_predictions))
+kf_avg_mse=np.mean(kf_mse)
+kf_avg_r2=np.mean(kf_r2)
+print("K Fold CV")
+print(f"Average MSE: {kf_avg_mse:.2f}, Average R2: {kf_avg_r2:.2f}")
+
+#LOO CV (leave-One_Out)
+loo= LeaveOneOut()
+loo_mse=[]
+#no r2 as it is not well defined for less than 2 samples
+
+for train_index,val_index in loo.split(X):
+    X_train,X_val=X[train_index],X[val_index]
+    y_train,y_val=y[train_index],y[val_index]
+    model=LinearRegression()
+    model.fit(X_train,y_train)
+    val_predictions= model.predict(X_val)
+    loo_mse.append(mean_squared_error(y_val,val_predictions))
+loo_avg_mse=np.mean(loo_mse)
+print("Leave One Out CV")
+print(f"Average MSE: {loo_avg_mse:.2f}")
+#KFOLD IS MORE STABLE FOR LARGER DATASETS BUT COMPUTATIONALLY EXPENSIVE, LEAVE-ONE-OUT IS 
+#USED WHEN DATASET IS SMALLER AS IT IS COMPUTATIONALLY MORE EFFICIENT, HOLDOUT
+#IS HIGH VAR BUT FASTEST
+
+Practical No.6 : Anatomy of a Neural Network using Keras – Binary Classification for Breast Cancer
+
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.utils.class_weight import compute_class_weight
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Dropout
+from tensorflow.keras.optimizers import Adam
+from tensorflow.keras.losses import BinaryCrossentropy
+import matplotlib.pyplot as plt
+import warnings
+warnings.filterwarnings("ignore")
+
+data=load_breast_cancer()
+X= data.data
+y=data.target
+
+X_train, X_temp, y_train,y_temp= train_test_split(X,y,test_size=0.3,random_state=42, stratify=y)
+X_val,X_test,y_val,y_test= train_test_split(X_temp,y_temp,test_size=0.5,random_state=42,stratify=y_temp)
+
+scaler= StandardScaler()
+X_train= scaler.fit_transform(X_train)
+X_val= scaler.transform(X_val)
+X_test= scaler.transform(X_test)
+
+cw=compute_class_weight("balanced",classes=np.unique(y_train),y=y_train)
+cw =dict(enumerate(cw))
+
+model=Sequential([
+    Dense(64, activation="relu",input_shape=(X_train.shape[1],)),
+    Dropout(0.2),
+    Dense(32,activation="relu"),
+    Dropout(0.2),
+    Dense(1, activation='sigmoid')
+])
+
+model.compile(optimizer=Adam(learning_rate=0.001),loss=BinaryCrossentropy(),metrics=['accuracy'])
+
+history= model.fit(X_train,y_train,validation_data=(X_val,y_val),epochs=20,batch_size=32,class_weight=cw,verbose=1)
+
+test_loss,test_accuracy=model.evaluate(X_test,y_test,verbose=1)
+print(f'\nTest Loss: {test_loss:.4f}')
+print(f"Test Accuracy: {test_accuracy: .4f}")
+
+plt.figure(figsize=(12,6))
+plt.plot(history.history['accuracy'],label='Training Accuracy')
+plt.plot(history.history['val_accuracy'],label='Validation Accuracy')
+plt.title("Accuracy Over Epochs")
+plt.xlabel("Epochs")
+plt.ylabel("Accuracy")
+plt.legend()
+plt.grid()
+plt.show()
+
+
+plt.figure(figsize=(12,6))
+plt.plot(history.history['loss'],label='Training Loss')
+plt.plot(history.history['val_loss'],label='Validation Loss')
+plt.title("Loss Over Epochs")
+plt.xlabel("Epochs")
+plt.ylabel("Accuracy")
+plt.legend()
+plt.grid()
+plt.show()
+
+
+
+
+import numpy as np 
+
+def sigmoid(x):
+    return 1/(1+np.exp(-x))
+
+def sigmoid_derivative(x):
+    return x*(1-x)
+
+X=np.array([[0,0,1],[0,1,1],[1,0,1],[1,1,1]])
+y=np.array([[0],[0],[0],[1]])
+
+np.random.seed(1)
+W=np.random.randn(3,1)
+
+lr=0.1
+epochs=5000
+
+for i in range(epochs):
+    z=np.dot(X,W)
+    y_pred=sigmoid(z)
+
+error=y-y_pred
+delta=error*sigmoid_derivative(y_pred)
+W+=np.dot(X.T,delta)*lr
+
+if i%1000==0:
+    print("Epochs",i,"Error:",np.mean(np.abs(error)))
+
+test_data=np.array([[0,0,1],[0,1,1],[1,1,1]])
+test_output=sigmoid(np.dot(test_data,W))
+print("Input:")
+
+
+# Test the trained neural network on new data
+test_data = np.array([[0,0,1], [0,1,1], [1,0,1], [1,1,1]]) 
+test_output = sigmoid (np.dot (test_data, W))
+print("Input: ")
+print (test_data[:,:2])
+print("Output:")
+print (np.round(test_output))
+
